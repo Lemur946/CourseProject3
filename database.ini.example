@@ -1,0 +1,6 @@
+# This is an example configuration file for connecting to a database.
+# Copy this file to database.ini and fill it with your current credentials.
+user=YOUR_POSTGRES_NAME
+password=YOUR_POSTGRES_PASSWORD_HERE
+host=YOUR_POSTGRES_HOST
+port=YOUR_POSTGRES_PORT
