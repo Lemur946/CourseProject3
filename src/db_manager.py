@@ -6,7 +6,7 @@ from src.config import config
 
 class DBManager:
     """
-   Class for managing the PostgreSQL database,
+    Class for managing the PostgreSQL database,
     """
 
     def __init__(self, db_name: str):
@@ -22,9 +22,13 @@ class DBManager:
         """
         return psycopg2.connect(dbname=self.__db_name, **self.__params)
 
-    def execute_query(self, query: str, params: Optional[Tuple[Any, ...]] = None,
-                      fetch_one: bool = False, commit: bool = False) -> Optional[
-        Union[List[Tuple[Any, ...]], Tuple[Any, ...]]]:
+    def execute_query(
+        self,
+        query: str,
+        params: Optional[Tuple[Any, ...]] = None,
+        fetch_one: bool = False,
+        commit: bool = False,
+    ) -> Optional[Union[List[Tuple[Any, ...]], Tuple[Any, ...]]]:
         """
         Executes an SQL query to the database.
         """
@@ -43,7 +47,7 @@ class DBManager:
                         return cur.fetchall()
                     except psycopg2.ProgrammingError:
                         return None
-        except (Exception, psycopg2.Error) as error:
+        except (Exception, psycopg2.Error):
             if conn and not commit:
                 conn.rollback()
             return None
@@ -66,7 +70,8 @@ class DBManager:
 
     def get_all_vacancies(self) -> List[Tuple[str, str, int, int, str]]:
         """
-        Gets a list of all job openings, including the company name, job title, salary (from and to), and job posting link.
+        Gets a list of all job openings, including the company name, job title,
+        salary (from and to), and job posting link.
         """
         query = """
             SELECT e.name AS company_name, v.name AS vacancy_name, v.salary_from, v.salary_to, v.url
@@ -126,7 +131,9 @@ class DBManager:
         """
         return self.execute_query(query) or []
 
-    def get_vacancies_with_keyword(self, keyword: str) -> List[Tuple[str, str, int, int, str]]:
+    def get_vacancies_with_keyword(
+        self, keyword: str
+    ) -> List[Tuple[str, str, int, int, str]]:
         """
         Gets a list of all vacancies whose titles contain the words passed to the method.
         """
@@ -137,4 +144,4 @@ class DBManager:
             WHERE v.name ILIKE %s
             ORDER BY company_name, vacancy_name;
         """
-        return self.execute_query(query, params=(f'%{keyword}%',)) or []
+        return self.execute_query(query, params=(f"%{keyword}%",)) or []

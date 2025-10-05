@@ -16,7 +16,9 @@ def create_database(db_name: str) -> None:
     cur = conn.cursor()
 
     try:
-        cur.execute(sql.SQL("DROP DATABASE IF EXISTS {}").format(sql.Identifier(db_name)))
+        cur.execute(
+            sql.SQL("DROP DATABASE IF EXISTS {}").format(sql.Identifier(db_name))
+        )
         cur.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(db_name)))
         print(f"База данных '{db_name}' успешно создана.")
     except psycopg2.Error as e:
@@ -35,13 +37,16 @@ def create_tables(db_name: str) -> None:
     try:
         conn = psycopg2.connect(dbname=db_name, **params)
         with conn.cursor() as cur:
-            cur.execute("""
+            cur.execute(
+                """
                 CREATE TABLE IF NOT EXISTS employers (
                     id INTEGER PRIMARY KEY,
                     name VARCHAR(255) NOT NULL
                 );
-            """)
-            cur.execute("""
+            """
+            )
+            cur.execute(
+                """
                 CREATE TABLE IF NOT EXISTS vacancies (
                     id INTEGER PRIMARY KEY,
                     employer_id INTEGER REFERENCES employers(id) ON DELETE CASCADE,
@@ -51,10 +56,13 @@ def create_tables(db_name: str) -> None:
                     salary_to INTEGER,
                     url TEXT
                 );
-            """)
+            """
+            )
 
         conn.commit()
-        print(f"Таблицы 'employers' и 'vacancies' успешно созданы или обновлены в БД '{db_name}'.")
+        print(
+            f"Таблицы 'employers' и 'vacancies' успешно созданы или обновлены в БД '{db_name}'."
+        )
     except psycopg2.Error as e:
         print(f"Ошибка при создании таблиц: {e}")
     finally:
@@ -87,14 +95,24 @@ def insert_tables(db_name: str, employer_names: List[str]) -> None:
             for employer in employers_data:
                 cur.execute(
                     "INSERT INTO employers (id, name) VALUES (%s, %s) ON CONFLICT (id) DO NOTHING",
-                    (employer['id'], employer['name'])
+                    (employer["id"], employer["name"]),
                 )
 
             # Adding data to the vacancies table
-            print(f"Заполняю таблицу 'vacancies' ({len(all_vacancies_data)} записей)...")
+            print(
+                f"Заполняю таблицу 'vacancies' ({len(all_vacancies_data)} записей)..."
+            )
 
             data_to_insert = [
-                (v['id'], v['employer_id'], v['name'], v['area'], v['salary_from'], v['salary_to'], v['url'])
+                (
+                    v["id"],
+                    v["employer_id"],
+                    v["name"],
+                    v["area"],
+                    v["salary_from"],
+                    v["salary_to"],
+                    v["url"],
+                )
                 for v in all_vacancies_data
             ]
             extras.execute_values(
@@ -103,7 +121,7 @@ def insert_tables(db_name: str, employer_names: List[str]) -> None:
                 INSERT INTO vacancies (id, employer_id, name, area, salary_from, salary_to, url)
                 VALUES %s ON CONFLICT (id) DO NOTHING
                 """,
-                data_to_insert
+                data_to_insert,
             )
             count_vacancies_inserted = len(data_to_insert)
 

@@ -4,17 +4,19 @@ from typing import Any, Dict, List, Optional
 
 class HHParser:
     """
-   A class for interacting with the HeadHunter API (hh.ru) to obtain information about employers and vacancies.
+    A class for interacting with the HeadHunter API (hh.ru) to obtain information about employers and vacancies.
     """
 
-    def __init__(self):
+    def __init__(self)-> None:
         """
         Initializes the HH parser.
         """
-        self.__url_employer = "https://api.hh.ru/employers"
-        self.__url_vacancies = "https://api.hh.ru/vacancies"
+        self.__url_employer: str  = "https://api.hh.ru/employers"
+        self.__url_vacancies: str  = "https://api.hh.ru/vacancies"
 
-    def get_employers(self, employer_names: Optional[List[str]] = None) -> List[Dict[str, Any]]:
+    def get_employers(
+        self, employer_names: Optional[List[str]] = None
+    ) -> List[Dict[str, Any]]:
         """
         Retrieves information about employers from hh.ru.
         If a list of employer names is provided, searches by them.
@@ -30,13 +32,17 @@ class HHParser:
                 items = response.json().get("items", [])
                 if items:
                     employer = items[0]
-                    employers_found.append({"id": employer["id"], "name": employer["name"]})
+                    employers_found.append(
+                        {"id": employer["id"], "name": employer["name"]}
+                    )
         else:
             params = {"sort_by": "by_vacancies_open", "per_page": 10}
             response = requests.get(self.__url_employer, params=params)
             response.raise_for_status()
             items = response.json()["items"]
-            employers_found = [{"id": employer["id"], "name": employer["name"]} for employer in items]
+            employers_found = [
+                {"id": employer["id"], "name": employer["name"]} for employer in items
+            ]
 
         return employers_found
 
@@ -50,7 +56,9 @@ class HHParser:
         vacancies = response.json()["items"]
         return vacancies
 
-    def get_all_vacancies_for_employers(self, employers_data: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    def get_all_vacancies_for_employers(
+        self, employers_data: List[Dict[str, Any]]
+    ) -> List[Dict[str, Any]]:
         """
         Gets all vacancies for a list of employers and adds employer_id to them.
         """
@@ -60,7 +68,7 @@ class HHParser:
             for vacancy in vacancies:
                 filtered_vacancy = self.filter_vacancy(vacancy)
                 if filtered_vacancy:
-                    filtered_vacancy['employer_id'] = employer['id']
+                    filtered_vacancy["employer_id"] = employer["id"]
                     all_vacancies.append(filtered_vacancy)
         return all_vacancies
 
@@ -76,7 +84,9 @@ class HHParser:
         if not salary_data:
             return None
 
-        salary_from = salary_data.get("from") if salary_data.get("from") is not None else 0
+        salary_from = (
+            salary_data.get("from") if salary_data.get("from") is not None else 0
+        )
         salary_to = salary_data.get("to") if salary_data.get("to") is not None else 0
 
         if salary_from == 0 and salary_to == 0:
@@ -97,5 +107,5 @@ class HHParser:
             "area": area_name,
             "salary_from": salary_from,
             "salary_to": salary_to,
-            "url": url
+            "url": url,
         }
